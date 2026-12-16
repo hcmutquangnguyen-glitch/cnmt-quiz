@@ -43,15 +43,17 @@
     [328,557,"OCR008","OCR013"],[330,439,"OCR009"],[331,556],[332,539],[334,524],
     [335,521],[336,544],[337,530],[338,529,"OCR005"],[340,543],[341,533],
     [343,493,588],[344,577],[345,370,574,589],[346,379,563,592],[347,603],
-    [348,585],[349,559],[350,597],[351,581],[352,575],[353,600],[354,562],
+    [348,585],[349,559],[350,597],[351,581,"BS194"],[352,575],[353,600],[354,562],
     [355,571],[356,428,587],[357,576],[358,573],[359,579],[360,431,494,580,590],
     [361,602],[362,380,566,582],[363,564],[364,419,591],[365,604],[366,593],
-    [99,367,606],[368,567],[369,382,569,578],[371,583],[372,462,560],[373,570],
+    [99,367,606],[368,567],[369,382,569,578],[371,583,"BS038"],[372,462,560,"BS190","BS113"],[373,570],
     [374,586],[375,568],[376,572],[377,595],[378,601],[381,565],[383,584],
     [384,599],[386,594],[387,598],[388,561],[389,596],[390,605],[391,615],
     [392,617,"OCR015"],[393,613],[394,614],[395,619],[396,621],[397,618],
-    [398,609],[399,607],[400,608],[401,612],[402,610],[403,611],[404,620],
-    [405,616],[429,471],[98,418,483],[628,"OCR018"]
+    [398,609],[399,607],[400,608,"BAY040"],[401,612],[402,610],[403,611],[404,620],
+    [405,616],[429,471],[98,418,483],[628,"OCR018"],
+    [152,"BS021"],[167,"BS084"],[78,"BS062"],[460,"BS005"],
+    ["BS094","BS098"],["BS090","BS106"]
   ];
   for (const group of groups) {
     for (const n of group) variants.set(typeof n === "string" ? n : "Q"+String(n).padStart(3,"0"), group[0]);
@@ -82,9 +84,45 @@
   function describe(q, keys) {
     return q.options.flatMap((opt,i) => keys.has(opt.key) ? [letters[i]+". "+opt.text] : []).join(" / ");
   }
-  const byChapter = chapters.map(c => bank.filter(q => q.chapter === c));
+  let filtered = bank, byChapter = [];
+  function changeBank() {
+    const kind = $("kind").value;
+    filtered = kind ? bank.filter(q => q.kind === kind) : bank;
+    byChapter = chapters.map(c => filtered.filter(q => q.chapter === c));
+    [...$("chapters").children].forEach((btn,i) => {
+      const n = byChapter[i].length;
+      btn.querySelector("small").textContent = n+" câu";
+      btn.setAttribute("aria-label", chapters[i]+", "+n+" câu");
+      btn.disabled = n === 0;
+    });
+    if (!byChapter[chapter].length) chapter = byChapter.findIndex(a => a.length);
+    setMode(mode);
+  }
   let mode = "chapter", chapter = 0, feedback = "instant", session = [], current = 0;
-  const pool = () => mode === "all" ? bank : byChapter[chapter];
+  const pool = () => mode === "all" ? filtered : byChapter[chapter];
+  let advanceTimer;
+  function stopAdvance() {
+    clearTimeout(advanceTimer);
+    $("pauseAdvance").hidden = true;
+  }
+  function setAuto(value) {
+    stopAdvance();
+    $("autoDuring").checked = $("autoNext").checked = value;
+    $("autoHint").hidden = !value;
+    try { localStorage.setItem("cnmt.autoNext", String(value)); } catch {}
+  }
+  function scheduleAdvance() {
+    stopAdvance();
+    if (!$("autoDuring").checked || current >= session.length-1) return;
+    const target = current+1;
+    $("pauseAdvance").hidden = false;
+    advanceTimer = setTimeout(() => go(target), feedback === "instant" ? 2000 : 450);
+  }
+  $("pauseAdvance").onclick = stopAdvance;
+  $("autoNext").onchange = e => setAuto(e.target.checked);
+  $("autoDuring").onchange = e => { setAuto(e.target.checked); updateOptions(session[current]); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopAdvance(); });
+  try { setAuto(localStorage.getItem("cnmt.autoNext") !== "false"); } catch {}
   const limit = () => pool().length;
   const count = $("countInput");
   function press(selector, test) {
@@ -115,6 +153,7 @@
     press("[data-feedback]", b => b.dataset.feedback === feedback);
   }
   function screen(id) {
+    stopAdvance();
     for (const name of ["setupScreen","quizScreen","resultScreen"]) $(name).hidden = name !== id;
     window.scrollTo(0,0);
   }
@@ -164,7 +203,9 @@
       label.classList.toggle("correct", show && q.keys.includes(key));
       label.classList.toggle("wrong", show && selected && !q.keys.includes(key));
     });
-    $("checkBtn").hidden = !q.multi || feedback !== "instant" || show;
+    const confirmMulti = $("autoDuring").checked && current < session.length-1;
+    $("checkBtn").hidden = !q.multi || q.checked || (feedback === "end" && !confirmMulti);
+    $("checkBtn").textContent = feedback === "instant" ? "Kiểm tra đáp án" : "Xác nhận lựa chọn";
     $("checkBtn").disabled = !q.selected.size;
     const box = $("feedbackBox");
     box.replaceChildren();
@@ -177,9 +218,10 @@
     progress();
   }
   function render() {
+    stopAdvance();
     const q = session[current], last = current === session.length - 1;
     $("sessionInfo").textContent = "Câu "+(current+1)+" / "+session.length;
-    $("qmeta").textContent = q.chapter+" · "+q.id;
+    $("qmeta").textContent = q.chapter+" · "+q.id+" · "+q.kind+(q.multi ? " · Chọn nhiều đáp án" : "");
     $("questionText").textContent = q.q;
     $("optionsBox").replaceChildren(...q.options.map(({key,text},i) => {
       const label = el("label","","opt");
@@ -188,11 +230,13 @@
       input.name = "answer";
       input.value = key;
       input.onchange = () => {
+        stopAdvance();
         if (!q.multi) q.selected.clear();
         if (input.checked) q.selected.add(key);
         else q.selected.delete(key);
         q.checked = !q.multi;
         updateOptions(q);
+        if (q.checked) scheduleAdvance();
       };
       label.append(el("b",letters[i]),el("span",text),input);
       return label;
@@ -211,6 +255,7 @@
     window.scrollTo(0,0);
   }
   function submit() {
+    stopAdvance();
     const n = session.length;
     const skipped = session.filter(q=>!q.selected.size).length;
     if (skipped && !confirm("Còn "+skipped+" câu bỏ trống. Bạn muốn nộp bài?")) return;
@@ -231,8 +276,7 @@
   $("bankInfo").textContent = bank.length+" câu hỏi · "+chapters.length+" chương";
   chapters.forEach((c,i) => {
     const b = el("button","","chapter");
-    b.append(el("span",String(i+1).padStart(2,"0"),"num"),el("span",c.split(": ")[1]),el("small",byChapter[i].length+" câu"));
-    b.setAttribute("aria-label",c+", "+byChapter[i].length+" câu");
+    b.append(el("span",String(i+1).padStart(2,"0"),"num"),el("span",c.split(": ")[1]),el("small"));
     b.onclick = () => { chapter = i; setMode("chapter"); };
     $("chapters").append(b);
   });
@@ -247,12 +291,23 @@
   $("prevBtn").onclick = () => go(current-1);
   $("nextBtn").onclick = () => go(current+1);
   $("submitBtn").onclick = submit;
-  $("checkBtn").onclick = () => {session[current].checked = true; updateOptions(session[current]);};
+  $("checkBtn").onclick = () => {
+    session[current].checked = true;
+    updateOptions(session[current]);
+    scheduleAdvance();
+  };
   $("toggleFeedbackBtn").onclick = () => {setFeedback(feedback === "instant" ? "end" : "instant");render();};
   $("restartBtn").onclick = () => {
+    stopAdvance();
     if (!session.some(q => q.selected.size) || confirm("Quay lại thiết lập và bỏ bài đang làm?")) screen("setupScreen");
   };
   $("backSetupBtn").onclick = () => screen("setupScreen");
-  setMode("chapter");
+  for (const option of $("kind").options) {
+    const n = option.value ? bank.filter(q => q.kind === option.value).length : bank.length;
+    option.textContent += " ("+n+")";
+    option.disabled = !n;
+  }
+  $("kind").onchange = changeBank;
+  changeBank();
   $("startBtn").disabled = false;
 })();

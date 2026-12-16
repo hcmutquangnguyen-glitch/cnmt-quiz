@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11554b">
   <title>Ôn tập Con người và Môi trường</title>
-  <link rel="stylesheet" href="quiz.css">
-  <script defer src="questions_data.js"></script>
-  <script defer src="quiz.js"></script>
+  <link rel="stylesheet" href="quiz.css?v=2">
+  <script defer src="questions_data.js?v=2"></script>
+  <script defer src="quiz.js?v=2"></script>
 </head>
 <body>
   <div class="page">
@@ -47,6 +47,14 @@
         <div class="setup-grid">
           <section class="panel">
             <h2>Phạm vi ôn tập</h2>
+            <label for="kind" class="muted">Bộ câu hỏi</label>
+            <select id="kind">
+              <option value="">Toàn bộ ngân hàng</option>
+              <option value="Bổ sung từ đề">Bổ sung từ đề và bài tập</option>
+              <option value="Câu hỏi bẫy">Câu bẫy từ slide</option>
+              <option value="Đề thi/bài tập">Đề thi và bài tập ban đầu</option>
+              <option value="Slide bài giảng">Ôn kiến thức từ slide</option>
+            </select>
             <div class="segments" aria-label="Phạm vi ôn tập" role="group">
               <button data-mode="chapter" aria-pressed="true">Theo chương</button>
               <button data-mode="all" aria-pressed="false">Tất cả chương</button>
@@ -70,6 +78,8 @@
               <button data-feedback="end" aria-pressed="false">Sau khi nộp</button>
             </div>
             <label class="check"><input type="checkbox" id="mix" checked> Đảo thứ tự phương án khi phù hợp</label>
+            <label class="check"><input type="checkbox" id="autoNext" aria-describedby="autoHint" checked> Tự chuyển câu sau khi chọn</label>
+            <small id="autoHint">Với câu nhiều đáp án, hãy xác nhận sau khi chọn đủ. Bạn luôn tự nộp bài ở câu cuối.</small>
             <button class="primary wide" id="startBtn" disabled>Bắt đầu làm bài <span aria-hidden="true">→</span></button>
           </section>
         </div>
@@ -81,6 +91,10 @@
           <div class="line"><strong id="sessionInfo"></strong><span id="progressText"></span></div>
           <progress id="progressBar" value="0" max="20" aria-label="Tiến độ"></progress>
           <nav id="qnav" aria-label="Chuyển câu"></nav>
+          <div class="line autoLine">
+            <label class="check"><input type="checkbox" id="autoDuring" checked> Tự chuyển câu</label>
+            <button id="pauseAdvance" class="plain" hidden>Ở lại câu này</button>
+          </div>
           <div id="qmeta" class="kicker"></div>
           <h2 id="questionText" tabindex="-1"></h2>
           <div id="optionsBox" role="group" aria-labelledby="questionText"></div>

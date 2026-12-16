@@ -68,8 +68,10 @@ def questions(path):
                 options = rest[:4]
                 key, explanation, source = rest[5:8]
                 errors = []
-                if not re.fullmatch(r"(?:Q|OCR)\d+", ident) or ident in seen:
+                if not re.fullmatch(r"(?:Q|OCR|BS|BAY)\d+", ident) or ident in seen:
                     errors.append("mã câu trùng hoặc không hợp lệ")
+                if rest[8] not in {"Đề thi/bài tập", "Slide bài giảng", "Bổ sung từ đề", "Câu hỏi bẫy"}:
+                    errors.append("loại câu hỏi không hợp lệ")
                 if chapter not in CHAPTERS:
                     errors.append("sai tên chương")
                 if not all([q, explanation, source, *options]) or len({o.casefold() for o in options}) != 4:
@@ -86,7 +88,7 @@ def questions(path):
                 # Publish only source titles. Keep original paths and raw keys in Excel.
                 labels = [s.strip().split("/")[-1].replace(" (OCR)", "").removesuffix(".pdf").removesuffix(" (Khôi)")
                           for s in source.split(";")]
-                yield dict(id=ident, chapter=chapter, q=q, options=options,
+                yield dict(id=ident, chapter=chapter, kind=rest[8], q=q, options=options,
                            answer=", ".join(sorted(answers)), explanation=explanation,
                            source=" · ".join(dict.fromkeys(labels)))
 

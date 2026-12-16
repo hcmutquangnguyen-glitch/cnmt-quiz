@@ -43,6 +43,12 @@ h3{margin:23px 0 9px}
 .presets{gap:8px}
 .presets button{flex:1;border-color:var(--line);padding:6px 2px;font-size:14px}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;margin:20px 0 24px;cursor:pointer;color:#355950}
+.check+.check{margin-top:-12px}
+#autoHint{display:block;margin:-14px 0 16px 25px;font-size:13px}
+#kind{display:block;width:100%;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:white;border:1px solid #b9d0c7;border-radius:10px;padding:10px 8px;margin:5px 0 15px}
+.autoLine{min-height:38px;margin:0 0 8px;flex-wrap:wrap}
+.autoLine .check{margin:0}
+#pauseAdvance{font-size:14px;padding:5px;text-decoration:underline}
 input[type=checkbox],input[type=radio]{accent-color:var(--green);width:17px;height:17px;margin:0;flex-shrink:0}
 .settings{display:flex;flex-direction:column}
 .primary,#submitBtn{background:var(--green);color:white}
