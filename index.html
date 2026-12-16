@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11554b">
+  <title>Ôn tập Con người và Môi trường</title>
+  <link rel="stylesheet" href="quiz.css">
+  <script defer src="questions_data.js"></script>
+  <script defer src="quiz.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36">
+          <rect width="36" height="36" rx="11" fill="#146553"/>
+          <path fill="#b5e7b5" d="M9 22C7 11 19 10 27 8c0 11-4 20-15 17l10-11z"/>
+          <path d="M9 28q5-10 13-14" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Ôn tập CNMT
+      </div>
+      <span id="bankInfo" class="muted" role="status">Đang tải câu hỏi…</span>
+    </header>
+    <noscript>Vui lòng bật JavaScript để làm bài.</noscript>
+    <main>
+      <section id="setupScreen">
+        <div class="hero">
+          <div>
+            <span class="kicker">Trắc nghiệm ôn tập</span>
+            <h1>Con người và Môi trường</h1>
+            <p>Luyện tập từng chương hoặc làm đề tổng hợp từ cả bốn chương.</p>
+          </div>
+          <svg aria-hidden="true" viewBox="0 0 380 160" preserveAspectRatio="xMaxYMax meet">
+            <circle cx="268" cy="50" r="33" fill="#f7c767"/>
+            <path d="M-20 155Q45 98 95 105T195 80T290 76Q347 45 391 67V160H-20Z" fill="#b4d6be"/>
+            <path d="M8 160Q79 80 186 111T375 80L400 167Z" fill="#75b49e"/>
+            <path d="M32 162Q105 130 163 124T276 106T390 114L398 169H32Z" fill="#398b75"/>
+            <path d="M154 160Q133 140 226 128T252 107Q306 119 245 132T215 160" fill="#d9f1e8"/>
+            <path d="M231 160Q301 118 390 120V160" fill="#166451"/>
+            <g fill="#17594c"><path id="tree" d="M321 53l-13 27h6l-13 24h8l-13 21h22v14h6v-14h22l-13-21h8l-13-24h6z"/>
+              <use href="#tree" transform="translate(123 30) scale(.73)"/>
+              <use href="#tree" transform="translate(-61 48) scale(.62)"/></g>
+            <path d="M172 52q7-2 12 5 1-7 10-9m-50 26q6-1 9 4 1-6 8-7m24-36q5-1 8 3 2-5 7-6" stroke="#367764" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="setup-grid">
+          <section class="panel">
+            <h2>Phạm vi ôn tập</h2>
+            <div class="segments" aria-label="Phạm vi ôn tập" role="group">
+              <button data-mode="chapter" aria-pressed="true">Theo chương</button>
+              <button data-mode="all" aria-pressed="false">Tất cả chương</button>
+            </div>
+            <div id="chapters" role="group" aria-label="Chọn chương"></div>
+          </section>
+          <section class="panel settings">
+            <h2>Thiết lập bài làm</h2>
+            <div class="line"><label for="countInput">Số câu hỏi</label><small id="limit"></small></div>
+            <div class="counter">
+              <button id="minus" aria-label="Giảm số câu">−</button>
+              <input id="countInput" type="number" min="1" step="1" value="20" inputmode="numeric" required>
+              <button id="plus" aria-label="Tăng số câu">+</button>
+            </div>
+            <div class="presets" role="group" aria-label="Số câu gợi ý">
+              <button data-count="10">10</button><button data-count="20">20</button><button data-count="40">40</button><button data-count="max">Tất cả</button>
+            </div>
+            <h3>Thời điểm xem đáp án</h3>
+            <div class="segments" aria-label="Thời điểm xem đáp án" role="group">
+              <button data-feedback="instant" aria-pressed="true">Xem ngay</button>
+              <button data-feedback="end" aria-pressed="false">Sau khi nộp</button>
+            </div>
+            <label class="check"><input type="checkbox" id="mix" checked> Đảo thứ tự phương án khi phù hợp</label>
+            <button class="primary wide" id="startBtn" disabled>Bắt đầu làm bài <span aria-hidden="true">→</span></button>
+          </section>
+        </div>
+        <p class="note">Mỗi lần làm bài, câu hỏi được chọn ngẫu nhiên. Các phương án có nhắc đến A, B, C hoặc D được giữ nguyên thứ tự.</p>
+      </section>
+      <section id="quizScreen" hidden>
+        <div class="line top"><button id="restartBtn" class="plain">← Thiết lập</button><button class="secondary" id="toggleFeedbackBtn"></button></div>
+        <div class="panel">
+          <div class="line"><strong id="sessionInfo"></strong><span id="progressText"></span></div>
+          <progress id="progressBar" value="0" max="20" aria-label="Tiến độ"></progress>
+          <nav id="qnav" aria-label="Chuyển câu"></nav>
+          <div id="qmeta" class="kicker"></div>
+          <h2 id="questionText" tabindex="-1"></h2>
+          <div id="optionsBox" role="group" aria-labelledby="questionText"></div>
+          <button id="checkBtn" class="secondary" hidden>Kiểm tra đáp án</button>
+          <div id="feedbackBox" aria-live="polite"></div>
+          <div class="line bottom">
+            <button id="prevBtn" class="secondary">← Câu trước</button>
+            <div><button id="nextBtn" class="primary">Câu sau →</button><button id="submitBtn">Nộp bài</button></div>
+          </div>
+        </div>
+      </section>
+      <section id="resultScreen" hidden>
+        <div class="panel result">
+          <h2>Kết quả làm bài</h2>
+          <div id="scoreText"></div>
+          <p id="scoreDetail"></p>
+          <button class="primary" id="retryBtn">Làm đề mới</button>
+          <button class="secondary" id="backSetupBtn">Về thiết lập</button>
+        </div>
+        <section class="panel"><h2>Xem lại đáp án</h2><div id="reviewList"></div></section>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Only publish application files. Course material stays local.
+/*
+!/.gitignore
+!/index.html
+!/quiz.css
+!/quiz.js
+!/questions_data.js
+!/sync_questions.py
+!/run_quiz.py
+!/chay_app.bat
+!/README.md
+!/.nojekyll
