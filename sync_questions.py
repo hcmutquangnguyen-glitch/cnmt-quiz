@@ -21,6 +21,11 @@ CHAPTERS = [
 ]
 COLUMNS = ("ID", "Chương", "Câu hỏi", "A", "B", "C", "D", "Đáp án gốc",
            "Đáp án", "Giải thích", "Nguồn", "Loại")
+SHEET_COLUMNS = (
+    ("ID", "Chương", "Câu hỏi", "A", "B", "C", "D", "Đáp án",
+     "Giải thích", "Nguồn", "Loại", ""),
+    COLUMNS,
+)
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 RID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
 
@@ -59,18 +64,20 @@ def questions(path):
                    for r in links if r.get("Type", "").endswith("/worksheet")}
         book = ET.fromstring(archive.read("xl/workbook.xml"))
         sheets = {s.get("name"): targets[s.get(RID)] for s in book.iter(NS + "sheet")}
-        for name in SHEETS:
+        for index, name in enumerate(SHEETS):
             rows = read_rows(archive, sheets[name], strings)
-            if next(rows, (None, None))[1] != COLUMNS:
+            columns = SHEET_COLUMNS[index]
+            if next(rows, (None, None))[1] != columns:
                 raise ValueError(f"{name} không có đủ các tiêu đề A đến L")
             for line, cells in rows:
-                ident, chapter, q, *rest = cells
-                options = rest[:4]
-                key, explanation, source = rest[5:8]
+                values = dict(zip(columns, cells))
+                ident, chapter, q = values["ID"], values["Chương"], values["Câu hỏi"]
+                options = [values[c] for c in "ABCD"]
+                key, explanation, source = values["Đáp án"], values["Giải thích"], values["Nguồn"]
                 errors = []
                 if not re.fullmatch(r"(?:Q|OCR|BS|BAY)\d+", ident) or ident in seen:
                     errors.append("mã câu trùng hoặc không hợp lệ")
-                if rest[8] not in {"Đề thi/bài tập", "Slide bài giảng", "Bổ sung từ đề", "Câu hỏi bẫy"}:
+                if values["Loại"] not in {"Đề thi/bài tập", "Slide bài giảng", "Bổ sung từ đề", "Câu hỏi bẫy"}:
                     errors.append("loại câu hỏi không hợp lệ")
                 if chapter not in CHAPTERS:
                     errors.append("sai tên chương")
@@ -88,7 +95,7 @@ def questions(path):
                 # Publish only source titles. Keep original paths and raw keys in Excel.
                 labels = [s.strip().split("/")[-1].replace(" (OCR)", "").removesuffix(".pdf").removesuffix(" (Khôi)")
                           for s in source.split(";")]
-                yield dict(id=ident, chapter=chapter, kind=rest[8], q=q, options=options,
+                yield dict(id=ident, chapter=chapter, kind=values["Loại"], q=q, options=options,
                            answer=", ".join(sorted(answers)), explanation=explanation,
                            source=" · ".join(dict.fromkeys(labels)))
 

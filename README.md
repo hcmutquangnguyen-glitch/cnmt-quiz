@@ -4,7 +4,7 @@
 
 Chọn một chương hoặc trộn cả bốn chương. Trong **Bộ câu hỏi**, chọn **Câu bẫy từ slide** để luyện riêng 48 câu vận dụng, mỗi chương 12 câu. Để làm trọn bộ, chọn **Tất cả chương** rồi chọn **Tất cả** ở mục số câu hỏi.
 
-Ngân hàng có 926 câu, gồm 645 câu đề thi và bài tập ban đầu, 23 câu từ slide, 210 câu biên soạn bổ sung và 48 câu bẫy. Mã **BS** có thể là câu chuyển từ tự luận, câu được viết lại từ ảnh hoặc bài tập bổ sung dữ kiện. Mã **BAY** là câu tự soạn theo bài giảng, kèm trang PDF trong phần giải thích.
+Ngân hàng có 814 câu, gồm 533 câu đề thi và bài tập ban đầu, 23 câu từ slide, 210 câu biên soạn bổ sung và 48 câu bẫy. Mã **BS** có thể là câu chuyển từ tự luận, câu được viết lại từ ảnh hoặc bài tập bổ sung dữ kiện. Mã **BAY** là câu tự soạn theo bài giảng, kèm trang PDF trong phần giải thích.
 
 **Tự chuyển câu** được bật sẵn. Khi xem đáp án ngay, bạn có 2 giây trước khi chuyển và có thể bấm **Ở lại câu này** để đọc tiếp. Nếu chọn xem kết quả sau khi nộp, thời gian chờ là 0,45 giây. Bạn có thể tắt tính năng ngay trong bài. Trình duyệt ghi nhớ lựa chọn này khi cho phép lưu cài đặt.
 
