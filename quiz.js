@@ -69,9 +69,14 @@
     return q.options.flatMap((opt,i) => keys.has(opt.key) ? [letters[i]+". "+opt.text] : []).join(" / ");
   }
   let filtered = bank, byChapter = [];
+  function kindMatch(q, kind) {
+    return kind === "Đề thi/bài tập+Bổ sung từ đề"
+      ? q.kind === "Đề thi/bài tập" || q.kind === "Bổ sung từ đề"
+      : q.kind === kind;
+  }
   function changeBank() {
     const kind = $("kind").value;
-    filtered = kind ? bank.filter(q => q.kind === kind) : bank;
+    filtered = kind ? bank.filter(q => kindMatch(q, kind)) : bank;
     byChapter = chapters.map(c => filtered.filter(q => q.chapter === c));
     [...$("chapters").children].forEach((btn,i) => {
       const n = byChapter[i].length;
@@ -287,7 +292,7 @@
   };
   $("backSetupBtn").onclick = () => screen("setupScreen");
   for (const option of $("kind").options) {
-    const n = option.value ? bank.filter(q => q.kind === option.value).length : bank.length;
+    const n = option.value ? bank.filter(q => kindMatch(q, option.value)).length : bank.length;
     option.textContent += " ("+n+")";
     option.disabled = !n;
   }
