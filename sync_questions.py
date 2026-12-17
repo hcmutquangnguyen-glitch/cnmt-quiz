@@ -23,8 +23,11 @@ COLUMNS = ("ID", "Chương", "Câu hỏi", "A", "B", "C", "D", "Đáp án gốc"
            "Đáp án", "Giải thích", "Nguồn", "Loại")
 # Near-identical exam variants kept in Excel for reference but not published.
 EXCLUDED_IDS = {
+    # Exact or near-exact duplicates already represented by another ID.
     "Q439", "Q489", "Q507", "Q422", "Q585", "Q611", "Q331", "Q380",
     "Q589", "Q497", "Q379", "Q406", "Q431", "Q494",
+    "Q620", "Q327", "Q520", "Q627", "Q486", "Q529", "Q521", "Q514",
+    "Q534", "Q292", "Q289", "Q426", "Q570",
 }
 SHEET_COLUMNS = (
     ("ID", "Chương", "Câu hỏi", "A", "B", "C", "D", "Đáp án",
