@@ -21,6 +21,11 @@ CHAPTERS = [
 ]
 COLUMNS = ("ID", "Chương", "Câu hỏi", "A", "B", "C", "D", "Đáp án gốc",
            "Đáp án", "Giải thích", "Nguồn", "Loại")
+# Near-identical exam variants kept in Excel for reference but not published.
+EXCLUDED_IDS = {
+    "Q439", "Q489", "Q507", "Q422", "Q585", "Q611", "Q331", "Q380",
+    "Q589", "Q497", "Q379", "Q406", "Q431", "Q494",
+}
 SHEET_COLUMNS = (
     ("ID", "Chương", "Câu hỏi", "A", "B", "C", "D", "Đáp án",
      "Giải thích", "Nguồn", "Loại", ""),
@@ -101,13 +106,15 @@ def questions(path):
 
 
 def sync(check=False):
-    data = sorted(questions(BOOK), key=lambda r: (r["chapter"], r["id"]))
+    data = sorted((q for q in questions(BOOK) if q["id"] not in EXCLUDED_IDS),
+                  key=lambda r: (r["chapter"], r["id"]))
     counts = Counter(r["chapter"] for r in data)
     if set(counts) != set(CHAPTERS):
         raise ValueError("Cần có câu hỏi cho cả bốn chương.")
     lines = [json.dumps(q, ensure_ascii=False, separators=(",", ":")) for q in data]
     js = 'window.QUESTION_BANK = {"questions":[\n' + ",\n".join(lines) + "\n]};\n"
-    if not OUT.exists() or OUT.read_text(encoding="utf-8") != js:
+    current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
+    if current.replace("\r\n", "\n") != js:
         if check:
             raise SystemExit("Dữ liệu web chưa khớp Excel. Chạy python sync_questions.py")
         tmp = OUT.with_suffix(".js.tmp")
